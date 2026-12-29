@@ -25,5 +25,8 @@ runs:
       run: '"$GITHUB_ACTION_PATH/update.sh"'
       env:
         GH_TOKEN: ${{ inputs.token }}
+        # aqua ignores GH_TOKEN. Without a token it shares a limit of 60 API
+        # requests an hour with other users of the runner's IP address.
+        AQUA_GITHUB_TOKEN: ${{ inputs.token }}
         BASE: ${{ github.event.repository.default_branch }}
         BRANCH: ${{ inputs.branch }}

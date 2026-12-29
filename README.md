@@ -22,7 +22,7 @@ jobs:
       contents: read
       issues: write
     steps:
-      - uses: mackee/workflows/govulncheck@v0.1.0
+      - uses: mackee/workflows/govulncheck@v0.1.1
         with:
           release-asset: '*_linux_amd64.tar.gz' # omit when there are no binaries
           binary: app
@@ -55,7 +55,7 @@ jobs:
       contents: write
       pull-requests: write
     steps:
-      - uses: mackee/workflows/aqua-update@v0.1.0
+      - uses: mackee/workflows/aqua-update@v0.1.1
 ```
 
 ## dependabot-automerge
@@ -75,7 +75,7 @@ jobs:
       contents: write
       pull-requests: write
     steps:
-      - uses: mackee/workflows/dependabot-automerge@v0.1.0
+      - uses: mackee/workflows/dependabot-automerge@v0.1.1
 ```
 
 ## Development

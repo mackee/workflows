@@ -1,0 +1,23 @@
+name: Dependabot auto-merge
+description: Enable auto-merge for minor and patch updates opened by Dependabot
+inputs:
+  token:
+    description: Token with contents:write and pull-requests:write
+    default: ${{ github.token }}
+runs:
+  using: composite
+  steps:
+    - id: meta
+      if: github.event.pull_request.user.login == 'dependabot[bot]'
+      uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+      with:
+        github-token: ${{ inputs.token }}
+    - if: >-
+        steps.meta.outputs.update-type == 'version-update:semver-patch' ||
+        steps.meta.outputs.update-type == 'version-update:semver-minor'
+      shell: bash
+      run: '"$GITHUB_ACTION_PATH/merge.sh"'
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        BASE: ${{ github.event.pull_request.base.ref }}
+        PR_URL: ${{ github.event.pull_request.html_url }}

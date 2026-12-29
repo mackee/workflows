@@ -1,0 +1,27 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version: stable
+          cache: false
+      - run: shellcheck ./*/*.sh
+      - run: test/run.sh
+      - run: go -C govulncheck build -o /dev/null golang.org/x/vuln/cmd/govulncheck
+      - run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12

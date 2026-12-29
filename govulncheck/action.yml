@@ -1,0 +1,40 @@
+name: govulncheck
+description: Scan the source and the latest released binary, and keep one issue in sync with the result
+inputs:
+  directories:
+    description: Directories of the Go modules to scan, separated by whitespace
+    default: .
+  release-asset:
+    description: Glob of one archive (.tar.gz or .zip) in the latest release. Leave empty to skip the binary scan
+    default: ''
+  binary:
+    description: Path of the binary inside the archive. Required with release-asset
+    default: ''
+  go-version:
+    description: Go version used for the scan
+    default: stable
+  token:
+    description: Token with issues:write
+    default: ${{ github.token }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+    - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      with:
+        go-version: ${{ inputs.go-version }}
+        check-latest: true
+        cache: false
+    - name: Install govulncheck
+      shell: bash
+      run: go -C "$GITHUB_ACTION_PATH" build -o "$RUNNER_TEMP/govulncheck-bin/govulncheck" golang.org/x/vuln/cmd/govulncheck
+    - name: Scan
+      shell: bash
+      run: PATH="$RUNNER_TEMP/govulncheck-bin:$PATH" "$GITHUB_ACTION_PATH/scan.sh"
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        DIRECTORIES: ${{ inputs.directories }}
+        RELEASE_ASSET: ${{ inputs.release-asset }}
+        BINARY: ${{ inputs.binary }}
